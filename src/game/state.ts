@@ -360,7 +360,7 @@ function birthLitter(state: GameState, mother: Rabbit, father: Rabbit, size: num
   if (f >= 0.25) count -= 2;
   else if (f >= 0.125) count -= 1;
   if (mother.happiness < 40) count -= 1;
-  count = clamp(count, 1, 10);
+  count = clamp(Math.min(count, freeSlots(state)), 0, 10);
 
   const breedId = mother.breedId === father.breedId ? mother.breedId : "cross";
   for (let i = 0; i < count; i++) {
@@ -387,7 +387,7 @@ function birthLitter(state: GameState, mother: Rabbit, father: Rabbit, size: num
     kit.health = clamp(88 - healthPenalty, 40, 100);
     if (mut.note) kit.mutation = mut.note;
     if (rng() < 1 / 1000) kit.heartSpot = true;
-    const home = findFreeHutch(state, mother.hutchId) ?? state.hutches.find((h) => h.id === mother.hutchId);
+    const home = findFreeHutch(state, mother.hutchId);
     if (home) placeRabbit(state, kit, home.id);
     state.rabbits.push(kit);
     born.push(kit);
@@ -471,8 +471,9 @@ export function feedRabbit(state: GameState, id: string): ActionResult {
   const r = rabbitById(state, id);
   if (!r) return { ok: false, message: "Králík tu není." };
   if (stageOf(r, Date.now()) === "kit") {
+    const before = r.hunger;
     r.hunger = clamp(r.hunger + 18, 0, 100);
-    addXp(state, 2);
+    if (r.hunger > before) addXp(state, 2);
     return { ok: true, message: `${r.name} se napil mléka.` };
   }
   if (state.hay <= 0 && state.pellets <= 0) return { ok: false, message: "Došlo krmení. Kup seno nebo granule v obchodě." };
@@ -616,7 +617,8 @@ export function breedBlockReason(state: GameState, maleId: string, femaleId: str
   if (state.pregnancies.some((p) => p.motherId === female.id)) return "Samice už je březí.";
   if (now - female.lastBredAt < FEMALE_COOLDOWN_MS) return "Samice ještě odpočívá po vrhu.";
   if (now - male.lastBredAt < MALE_COOLDOWN_MS) return "Samec ještě odpočívá.";
-  if (freeSlots(state) < 1) return "Na vrh potřebuješ aspoň jedno volné místo.";
+  const maxLitter = Math.min(10, breedById(female.breedId).litter[1] + 2);
+  if (freeSlots(state) < maxLitter) return `Na vrh potřebuješ aspoň ${maxLitter} volných míst (máš ${freeSlots(state)}). Kup další králíkárnu nebo prodej králíky.`;
   const cost = breedCost(male);
   if (state.coins < cost) return `Krytí stojí ${cost} Mrk.`;
   return null;

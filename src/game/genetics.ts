@@ -232,6 +232,36 @@ export function phenotype(g: Genes): Phenotype {
   return { key, name, rarity, body, belly, points, eye, pattern, broken, charlie, dutch: false };
 }
 
+
+export function colorLabel(key: string): string {
+  let s = key;
+  const suffix: string[] = [];
+  if (s.endsWith("-broken")) { suffix.push("strakatá"); s = s.slice(0, -7); }
+  if (s.endsWith("-charlie")) { suffix.push("charlie"); s = s.slice(0, -8); }
+  const exact: Record<string, string> = {
+    "albino-blue": "albín s modrýma očima",
+    "albino-ruby": "albín s červenýma očima",
+  };
+  let name = exact[s];
+  if (!name) {
+    const [kind, ...rest] = s.split("-");
+    const base = rest.join(" ");
+    const agouti: Record<string, string> = { "černá": "divoká aguti", "modrá": "opálová", "čokoládová": "skořicová", "lilová": "rysí" };
+    switch (kind) {
+      case "self": name = `${base} jednobarevná`; break;
+      case "agouti": name = agouti[base] ?? `aguti (${base})`; break;
+      case "himalayan": name = `himalájský (${base})`; break;
+      case "tan": name = `${base} s pálením`; break;
+      case "steel": name = `ocelová (${base})`; break;
+      case "harlequin": name = `harlekýn (${base})`; break;
+      case "yellow": name = base; break;
+      case "chinchilla": name = `činčila (${base})`; break;
+      default: name = s.replaceAll("-", " ");
+    }
+  }
+  return suffix.length ? `${name}, ${suffix.join(", ")}` : name;
+}
+
 function lighten(hex: string, amount: number): string {
   const n = hex.replace("#", "");
   const r = parseInt(n.slice(0, 2), 16);

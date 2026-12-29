@@ -25,7 +25,7 @@ self.addEventListener("fetch", (event) => {
       .then((res) => {
         if (res && res.ok && req.url.startsWith(self.location.origin)) {
           const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(req, copy));
+          event.waitUntil(caches.open(CACHE).then((cache) => cache.put(req, copy)));
         }
         return res;
       })

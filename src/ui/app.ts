@@ -1,5 +1,5 @@
 import { BREEDS, RARITY_LABEL, SIZE_LABEL, breedById } from "../game/breeds";
-import { LOCI, LOCUS_LABEL, formatPair, hiddenCarriers, phenotype } from "../game/genetics";
+import { LOCI, LOCUS_LABEL, colorLabel, formatPair, hiddenCarriers, phenotype } from "../game/genetics";
 import { LEVELS, hutchPrice, levelFromXp, xpForCurrent, xpForNext } from "../game/levels";
 import {
   applyTime,
@@ -411,7 +411,7 @@ export class GameApp {
       </div>
       <section class="panel">
         <h2>Barvy a vzory</h2>
-        ${this.state.discoveredColors.map((c) => `<div class="log-item">${escapeHtml(c)}</div>`).join("") || `<p class="muted">Zatím nic.</p>`}
+        ${this.state.discoveredColors.map((c) => `<div class="log-item">${escapeHtml(colorLabel(c))}</div>`).join("") || `<p class="muted">Zatím nic.</p>`}
       </section>`;
   }
 
